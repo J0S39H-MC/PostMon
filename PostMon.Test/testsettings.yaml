@@ -1,0 +1,8 @@
+﻿# yaml-language-server: $schema=
+
+PostMon:
+   CacheSize: 65536
+   Processor: "Blocking"
+   OutboundFileName: testOutput
+   InboundFilePath: "~/home/tmp/input.csv"
+   OutboundFilePath: "~/home/tmp/output"

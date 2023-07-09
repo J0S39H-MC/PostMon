@@ -1,0 +1,12 @@
+﻿PostMon:
+   CacheSize: 65536
+   Processor: Blocking
+   OutboundFileName: output.csv
+   InboundFilePath: "C:\\temp\\tradedata\\inbound\\input.csv"
+   OutboundFilePath: "C:\\temp\\tradedata\\outbound"
+
+FileSchema:
+   - { FieldName: TimeStamp , Type: UInt32 }
+   - { FieldName: Symbol , Type: String }
+   - { FieldName: Quantity , Type: UInt32 }
+   - { FieldName: Price , Type: UInt32 }

@@ -3,7 +3,21 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PostMon", "PostMon\PostMon.csproj", "{8D2DB7F5-F690-43AD-8D2B-F44FBCF1D0A5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PostMon", "PostMon\PostMon.csproj", "{8D2DB7F5-F690-43AD-8D2B-F44FBCF1D0A5}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PostMon.Benchmark", "PostMon.Benchmark\PostMon.Benchmark.csproj", "{C3617D50-FC38-4CB5-9DEB-5ADE96002EBF}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PostMon.WorkerService", "PostMon.WorkerService\PostMon.WorkerService.csproj", "{9C0A44D8-5605-4026-A6F7-2DB1739E1F08}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PostMon.Test", "PostMon.Test\PostMon.Test.csproj", "{8D2DAC0B-671B-412E-8A1E-A67CC15D654C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{09F94332-64E4-4D8B-A87C-685AB92365BC}"
+	ProjectSection(SolutionItems) = preProject
+		Jenkinsfile = Jenkinsfile
+		Readme.md = Readme.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "assets", "assets", "{1B36F587-01C0-4D6A-9972-FD119921F3CF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,9 +29,24 @@ Global
 		{8D2DB7F5-F690-43AD-8D2B-F44FBCF1D0A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8D2DB7F5-F690-43AD-8D2B-F44FBCF1D0A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8D2DB7F5-F690-43AD-8D2B-F44FBCF1D0A5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3617D50-FC38-4CB5-9DEB-5ADE96002EBF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3617D50-FC38-4CB5-9DEB-5ADE96002EBF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3617D50-FC38-4CB5-9DEB-5ADE96002EBF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3617D50-FC38-4CB5-9DEB-5ADE96002EBF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9C0A44D8-5605-4026-A6F7-2DB1739E1F08}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9C0A44D8-5605-4026-A6F7-2DB1739E1F08}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9C0A44D8-5605-4026-A6F7-2DB1739E1F08}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9C0A44D8-5605-4026-A6F7-2DB1739E1F08}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8D2DAC0B-671B-412E-8A1E-A67CC15D654C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8D2DAC0B-671B-412E-8A1E-A67CC15D654C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8D2DAC0B-671B-412E-8A1E-A67CC15D654C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8D2DAC0B-671B-412E-8A1E-A67CC15D654C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1B36F587-01C0-4D6A-9972-FD119921F3CF} = {09F94332-64E4-4D8B-A87C-685AB92365BC}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {8FDEEBA7-E6C2-42BA-85DF-98967B22C553}
