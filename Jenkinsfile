@@ -30,10 +30,12 @@ pipeline {
         stage('Configure'){
           steps{
              bat 'cd PostMon.WorkerService'
-             def settings = readYaml file: "appsettings.yaml"
-             settings.PostMon.S3Bucket = S3_AWS_BUCKET
-
-             writeFile file:"appsettings.yaml", data: settings, overwrite: true
+             script{
+                 def settings = readYaml file: "appsettings.yaml"
+                 settings.PostMon.S3Bucket = S3_AWS_BUCKET
+                 writeFile file: "appsettings.yaml", data: settings, overwrite: true
+             }
+            
           }
         }
         stage('Publish'){
