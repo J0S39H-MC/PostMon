@@ -1,11 +1,4 @@
 
-@NonCPS
-String yamlToString(Object data){
-    def opts = new DumperOptions()
-    opts.setDefaultFlowStyle(BLOCK)
-    return new Yaml(opts).dump(data)
-}
-
 
 pipeline {
     // docker agent 
