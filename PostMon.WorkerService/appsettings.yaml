@@ -1,9 +1,11 @@
 ﻿PostMon:
    CacheSize: 65536
-   Processor: Blocking
+   Processor: Disruptor
    OutboundFileName: output.csv
    InboundFilePath: "C:\\temp\\tradedata\\inbound\\input.csv"
-   OutboundFilePath: "C:\\temp\\tradedata\\outbound"
+   OutboundFilePath: "C:\\temp\\tradedata\\outbound"  
+   S3Bucket: 
+
 
 FileSchema:
    - { FieldName: TimeStamp , Type: UInt32 }

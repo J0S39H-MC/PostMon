@@ -1,3 +1,12 @@
+
+@NonCPS
+String yamlToString(Object data){
+    def opts = new DumperOptions()
+    opts.setDefaultFlowStyle(BLOCK)
+    return new Yaml(opts).dump(data)
+}
+
+
 pipeline {
     // docker agent 
     agent any
@@ -25,9 +34,18 @@ pipeline {
                  bat 'dotnet test PostMon.Test/PostMon.Test.csproj --configuration Release --no-restore'
               }
            }
+        stage('Configure'){
+          steps{
+             bat 'cd PostMon.WorkerService'
+             def settings = readYaml file: "appsettings.yaml"
+             settings.PostMon.S3Bucket = S3_AWS_BUCKET
+
+             writeFile file:"appsettings.yaml", data: settings, overwrite: true
+          }
+        }
         stage('Publish'){
               steps{               
-                bat 'cd PostTradeMonitor.Console'
+                bat 'cd PostMon.WorkerService'
                 bat 'dotnet publish PostMon.WorkerService -c Release -r linux-x64 --self-contained=true -p:PublishSingleFile=true -p:GenerateRuntimeConfigurationFiles=true -p:UseAppHost=true  -o artifacts' 
               }
         }
@@ -37,7 +55,8 @@ pipeline {
                       
                       //bat 'sudo systemctl stop PostMon.WorkerService'
                       bat 'whoami'
-                      bat 'scp  -o stricthostkeychecking=no  -i ' + KEY_FILE_PATH + ' "artifacts\\PostTradeMonitor.WorkerService" '  +  env.SYSTEM_USER +'@'+ env.DEVELOPMENT+':'+POST_TRADE_MONITOR_APP_PATH                      
+                      bat 'scp  -o stricthostkeychecking=no  -i ' + KEY_FILE_PATH + ' "artifacts\\PostMon.WorkerService" '  +  env.SYSTEM_USER +'@'+ env.DEVELOPMENT+':'+POST_TRADE_MONITOR_APP_PATH           
+                      // start service 
                       //bat 'sudo systemctl start PostMon.WorkerService'
                       //bat 'pidof PostMon.WorkerService'
               }
