@@ -17,11 +17,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="appsettings.yaml" />
+    <None Remove="postmonservice.yaml" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="appsettings.yaml">
+    <Content Include="postmonservice.yaml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 IConfigurationRoot configRoot = new ConfigurationBuilder()
                         .SetBasePath(Directory.GetCurrentDirectory())
                         .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-                        .AddYamlFile("appsettings.yaml")
+                        .AddYamlFile("postmonservice.yaml")
                         .Build();
 
 

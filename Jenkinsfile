@@ -32,10 +32,9 @@ pipeline {
              script {     
                  echo 'configuring'
                  bat 'cd ./PostMon.WorkerService/'                 
-                 def settings = readYaml file: 'PostMon.WorkerService/appsettings.yaml'
-                 settings.PostMon.S3Bucket = S3_AWS_BUCKET
-                 //writeFile file: 'PostMon.WorkerService/appsettings.yaml', data: settings, overwrite: true
-                 writeYaml file: 'PostMon.WorkerService/appsettings.yaml', data: settings, overwrite: true
+                 def settings = readYaml file: 'PostMon.WorkerService/postmonservice.yaml'
+                 settings.PostMon.S3Bucket = S3_AWS_BUCKET                 
+                 writeYaml file: 'PostMon.WorkerService/postmonservice.yaml', data: settings, overwrite: true
 
                  echo S3_AWS_BUCKET
              }            
@@ -50,14 +49,9 @@ pipeline {
          stage('Deploy'){
              // if branch is master update version number.
                  steps{
-                      
-                      //bat 'sudo systemctl stop PostMon.WorkerService'
                       bat 'whoami'
-                      bat 'scp  -o stricthostkeychecking=no  -i ' + KEY_FILE_PATH + ' "artifacts\\PostMon.WorkerService" '  +  env.SYSTEM_USER +'@'+ env.DEVELOPMENT+':'+POSTMON_APP_PATH           
-                      // start service 
-                      //bat 'sudo systemctl start PostMon.WorkerService'
-                      //bat 'pidof PostMon.WorkerService'
-              }
+                      bat 'scp  -o stricthostkeychecking=no  -i ' + KEY_FILE_PATH + ' "artifacts\\PostMon.WorkerService, postmonservice.yaml, appsettings.json" '  +  env.SYSTEM_USER +'@'+ env.DEVELOPMENT+':'+POSTMON_APP_PATH                                         
+             }
         }
     }
 }
