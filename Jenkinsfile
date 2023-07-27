@@ -53,7 +53,7 @@ pipeline {
                       
                       //bat 'sudo systemctl stop PostMon.WorkerService'
                       bat 'whoami'
-                      bat 'scp  -o stricthostkeychecking=no  -i ' + KEY_FILE_PATH + ' "artifacts\\PostMon.WorkerService" '  +  env.SYSTEM_USER +'@'+ env.DEVELOPMENT+':'+POST_TRADE_MONITOR_APP_PATH           
+                      bat 'scp  -o stricthostkeychecking=no  -i ' + KEY_FILE_PATH + ' "artifacts\\PostMon.WorkerService" '  +  env.SYSTEM_USER +'@'+ env.DEVELOPMENT+':'+POSTMON_APP_PATH           
                       // start service 
                       //bat 'sudo systemctl start PostMon.WorkerService'
                       //bat 'pidof PostMon.WorkerService'
