@@ -32,9 +32,11 @@ pipeline {
              script {     
                  echo 'configuring'
                  bat 'cd ./PostMon.WorkerService/'                 
-                 def settings = readYaml file: "PostMon.WorkerService/appsettings.yaml"
+                 def settings = readYaml file: 'PostMon.WorkerService/appsettings.yaml'
                  settings.PostMon.S3Bucket = S3_AWS_BUCKET
-                 writeFile file: "appsettings.yaml", data: settings, overwrite: true
+                 //writeFile file: 'PostMon.WorkerService/appsettings.yaml', data: settings, overwrite: true
+                 String ymlFile = writeYaml file: 'PostMon.WorkerService/appsettings.yaml', returnText: true, data: settings, overwrite: true
+                 echo ymlFile
                  echo S3_AWS_BUCKET
              }            
           }
