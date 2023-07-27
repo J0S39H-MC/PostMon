@@ -6,7 +6,6 @@
    OutboundFilePath: "C:\\temp\\tradedata\\outbound"  
    S3Bucket: 
 
-
 FileSchema:
    - { FieldName: TimeStamp , Type: UInt32 }
    - { FieldName: Symbol , Type: String }
