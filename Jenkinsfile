@@ -28,13 +28,11 @@ pipeline {
               }
            }
         stage('Configure'){
-          steps{
-            
-             script {
-                 bat 'dir.'
-                 bat 'cd ./PostMon.WorkerService/'
-                 bat 'dir.'
-                 def settings = readYaml file: "appsettings.yaml"
+          steps{            
+             script {     
+                 echo 'configuring'
+                 bat 'cd ./PostMon.WorkerService/'                 
+                 def settings = readYaml file: "PostMon.WorkerService/appsettings.yaml"
                  settings.PostMon.S3Bucket = S3_AWS_BUCKET
                  writeFile file: "appsettings.yaml", data: settings, overwrite: true
                  echo S3_AWS_BUCKET
