@@ -50,7 +50,7 @@ pipeline {
              // if branch is master update version number.
                  steps{
                       bat 'whoami'
-                      bat 'scp  -o stricthostkeychecking=no  -i ' + KEY_FILE_PATH + ' "artifacts\\PostMon.WorkerService artifacts\\postmonservice.yaml artifacts\\appsettings.json" '  +  env.SYSTEM_USER +'@'+ env.DEVELOPMENT+':'+POSTMON_APP_PATH                                         
+                      bat 'scp  -o stricthostkeychecking=no  -i ' + KEY_FILE_PATH + ' "artifacts\\*" '  +  env.SYSTEM_USER +'@'+ env.DEVELOPMENT+':'+POSTMON_APP_PATH                                         
              }
         }
     }
