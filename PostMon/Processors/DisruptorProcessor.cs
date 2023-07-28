@@ -1,4 +1,5 @@
 ﻿using Disruptor.Dsl;
+using PostMon.CloudServices;
 using PostMon.Configuration;
 using PostMon.EventHandlers;
 using PostMon.Interfaces;
@@ -10,27 +11,28 @@ using System.Reactive.Linq;
 
 namespace PostMon.Processors
 {
-    public sealed class DisruptorProcessor : IProcessor
+    internal sealed class DisruptorProcessor : IProcessor
     {        
         private readonly IObservableDataService dataService;
         private readonly IMapper<TradeRecord> tradeMapper;
         private readonly PostTradeEventHandler eventHandler;
         private readonly Disruptor<Trade> disruptor;
         private readonly PostMonConfig config;
+        private readonly IStoreManager cloudStorageManager;
         private IObservable<string> obsTrades;
         private IDisposable handle;
-        private long starttime;     
-
+        private long starttime;  
+        
         public bool IsComplete { get; private set; }
 
-        private readonly IScheduler subscriberThread = new NewThreadScheduler(x => new Thread(x) { Name = "WriterThread" });
-        private readonly IScheduler observerThread = new NewThreadScheduler(x => new Thread(x) { Name = "ReaderThread" });
-
-        public DisruptorProcessor(IObservableDataService dataService, IMapper<TradeRecord> mapper, PostMonConfig config)
+        private readonly IScheduler observerThread = new NewThreadScheduler(x => new Thread(x) { Name = "ObserverThread" });
+        
+        public DisruptorProcessor(IObservableDataService dataService, IMapper<TradeRecord> mapper, PostMonConfig config, IStoreManager storeManager)
         {
             this.dataService = dataService;
             this.tradeMapper = mapper;
             this.config = config;
+            this.cloudStorageManager = storeManager;
             this.disruptor = new Disruptor<Trade>(() => new Trade(), config.CacheSize);
             this.eventHandler = new PostTradeEventHandler();
         }
@@ -40,12 +42,12 @@ namespace PostMon.Processors
             disruptor.HandleEventsWith(eventHandler);
             disruptor.Start();
             obsTrades = dataService.GetObservableTradeData();
-            handle = obsTrades.SubscribeOn(subscriberThread).ObserveOn(observerThread).Subscribe((rawMessage) => OnNext(rawMessage), OnError, OnCompleted);
+            handle = obsTrades.ObserveOn(observerThread).Subscribe((rawMessage) => OnNext(rawMessage), OnError, OnCompleted);
             starttime = Stopwatch.GetTimestamp();
         }
 
         private object OnNext(string rawMessage)
-        {
+        {     
             if (tradeMapper.TryMap(rawMessage, out TradeRecord tradeRecord))
             {
                 using (var scope = disruptor.PublishEvent())
@@ -62,9 +64,10 @@ namespace PostMon.Processors
             return System.Reactive.Unit.Default;
         }
 
-        private void OnCompleted()
-        {          
-            string outputfileName = $"{DateTime.Now.ToString("yyyyMMddhhmmssff")}-{config.OutboundFileName}";
+        private async void OnCompleted()
+        {
+            string currentDts = DateTime.Now.ToString("yyyyMMddhhmmssff");
+            string outputfileName = $"{currentDts}-{config.OutboundFileName}";
             string outputPath = Path.Combine(config.OutboundFilePath, outputfileName);
             FileInfo fileInfo = new FileInfo(outputPath);
             using (StreamWriter str = new StreamWriter(outputPath))
@@ -78,7 +81,17 @@ namespace PostMon.Processors
                 TimeSpan timeSpan = Stopwatch.GetElapsedTime(starttime, stoptime);
                
                 Log.Information($"{outputPath} : Processed {disruptor.GetSequenceValueFor(eventHandler) + 1} records in {timeSpan.Milliseconds}ms");
-                //str.WriteLine($"Time Taken: { stopwatch.Elapsed.TotalMilliseconds}ms ");
+            }
+
+            if (!string.IsNullOrWhiteSpace(config.S3Bucket))
+            {
+                Log.Information($"uploading {outputPath} to cloud storage {config.S3Bucket}");
+
+                var uploadStart = Stopwatch.GetTimestamp();
+                var isSuccess = await cloudStorageManager.Store(config.S3Bucket, $"{currentDts}-PostMonTradeAnalytics", outputPath);
+                var uploadEnd = Stopwatch.GetTimestamp();
+
+                Log.Information(isSuccess ? $"Successsfully uploaded file to {config.S3Bucket} in {Stopwatch.GetElapsedTime(uploadStart, uploadEnd).Milliseconds}ms" : $"Failed to upload file to {config.S3Bucket}");
             }
 
             IsComplete = true;

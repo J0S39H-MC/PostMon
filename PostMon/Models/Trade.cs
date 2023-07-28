@@ -1,7 +1,7 @@
 ﻿namespace PostMon.Models
 {
     // TODO this isn't really thread safe. 
-    public sealed class Trade
+    public sealed  class Trade
     {
         public Trade() { }
 

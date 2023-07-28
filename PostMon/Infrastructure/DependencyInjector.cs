@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Amazon.S3;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PostMon.CloudServices;
 using PostMon.Configuration;
 using PostMon.Interfaces;
 using PostMon.Mappers;
@@ -8,7 +10,6 @@ using PostMon.Processors;
 using PostMon.Schemas;
 using PostMon.Services;
 using Serilog;
-using Serilog.Core;
 using System.Collections.Immutable;
 
 namespace PostMon.Infrastructure
@@ -30,20 +31,20 @@ namespace PostMon.Infrastructure
 
             services.AddSingleton<IObservableDataService>(new TradeFileDataService(postmonConfig.InboundFilePath));
             services.AddSingleton(new InputFileSchema(fieldDictionary));
-            services.AddSingleton(getProcessor(new TradeMapper(new InputFileSchema(fieldDictionary)), postmonConfig));            
+            services.AddSingleton(getProcessor(new TradeMapper(new InputFileSchema(fieldDictionary)), postmonConfig, new AWSStoreManager(new AmazonS3Client())));
             services.AddSingleton<PostTradeMonitor>();
-
+            
             return services;
         }
 
-        private static IProcessor getProcessor(IMapper<TradeRecord> mapper, PostMonConfig postmonConfig) 
+        private static IProcessor getProcessor(IMapper<TradeRecord> mapper, PostMonConfig postmonConfig, IStoreManager cloudStorageManager) 
         {
             switch (postmonConfig.Processor)
             {
                 case ProcessorType.Blocking:
-                    return new BlockingProcessor(new TradeFileDataService(postmonConfig.InboundFilePath), mapper, postmonConfig);
+                    return new BlockingProcessor(new TradeFileDataService(postmonConfig.InboundFilePath), mapper, postmonConfig, cloudStorageManager);
                 case ProcessorType.Disruptor:
-                    return new DisruptorProcessor(new TradeFileDataService(postmonConfig.InboundFilePath), mapper, postmonConfig);
+                    return new DisruptorProcessor(new TradeFileDataService(postmonConfig.InboundFilePath), mapper, postmonConfig, cloudStorageManager);
                 default:
                     Log.Error("Processor type is not supported");
                     throw new NotSupportedException("Processor type is not supported");

@@ -77,8 +77,7 @@ namespace PostMon.Mappers
             }
 
             tradeRecord = trade.getTradeRecord();
-            //return trade.getTradeRecord();
-
+    
             return true;
         }
     }

@@ -1,11 +1,10 @@
-﻿using PostMon.Interfaces;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using System.Reflection;
 
 
 namespace PostMon.Mappers
 {
-    public abstract class Mapper<T> //: IMapper<T>
+    public abstract class Mapper<T>
     {
         protected Action<V, string> TryGetPropertySetter<V>(string propertyName)            
         {
@@ -52,9 +51,6 @@ namespace PostMon.Mappers
                 case TypeCode.Byte:
                     conversionMethod = nameof(Convert.ToByte);
                     break;
-                //case TypeCode.Object:
-                //    conversionMethod = nameof(ByteString.ToBytes);
-                //    break;
                 case TypeCode.String:
                     conversionMethod = nameof(Convert.ToString);
                     break;
@@ -62,14 +58,9 @@ namespace PostMon.Mappers
                     throw new NotSupportedException($"{ typeCode } not supported");                    
             }
 
-            //var changeTypeMethod = typeof(Convert).GetMethod("ChangeType", new Type[] { typeof(object), typeof(TypeCode) });
             MethodInfo changeTypeMethod = typeof(Convert).GetMethod(conversionMethod, new Type[] { typeof(string) });
 
             return changeTypeMethod;
         }
-
-        //public abstract T? TryMap(string message);  
-        
-        //public abstract bool TryMap(string message, out T trade);
     }
 }

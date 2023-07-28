@@ -1,7 +1,4 @@
 ﻿using PostMon.Interfaces;
-using PostMon.Processors;
-
-
 
 namespace PostMon
 {
@@ -22,8 +19,10 @@ namespace PostMon
         }
 
         public void Stop()
-        {
+        {            
            processor.Shutdown();
         }
+
+        public bool IsProcessingCompleted => processor.IsComplete;
     }
 }

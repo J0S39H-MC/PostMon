@@ -1,13 +1,16 @@
 using PostMon.WorkerService;
 using PostMon.Infrastructure;
 using Microsoft.Extensions.Configuration;
+using Serilog.Core;
 
+Console.WriteLine("app path = " + Directory.GetCurrentDirectory());
 
 
 IConfigurationRoot configRoot = new ConfigurationBuilder()
+    
                         .SetBasePath(Directory.GetCurrentDirectory())
-                        .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-                        .AddYamlFile("postmonservice.yaml")
+                        .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                        .AddYamlFile("postmonservice.yaml", optional: false, reloadOnChange: true)
                         .Build();
 
 

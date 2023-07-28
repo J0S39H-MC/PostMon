@@ -1,27 +1,30 @@
-﻿using LanguageExt;
-using PostMon.Interfaces;
+﻿using PostMon.Interfaces;
 using PostMon.Models;
+using PostMon.Schemas;
 using Serilog;
 
 namespace PostMon.Mappers
 {
     public class SimpleMapper : IMapper<TradeRecord>
-    {  
-        Func<string, Option<ulong>> ulongparse = (s) => ulong.TryParse(s, out ulong value) ? Option<ulong>.Some(value): Option<ulong>.None;
+    {
+        private readonly IReadOnlyDictionary<int, FieldSchema> fieldMap;        
 
-        // field and func 
-        //Dictionary<int, Func> func;
+        public SimpleMapper(InputFileSchema fileDefinition)
+        {
+            this.fieldMap = fileDefinition.FieldSchemaDictionary;
+        }
 
+        public SimpleMapper()
+        {            
+        }
 
         // simple mapper is very naive, the file definition is tightly coupled to the mapping logic.
         // if there any change to the field this class has to be modified and recompiled which is not a good thing since out design should anticipate possible changes to the file schema.
         public TradeRecord TryMap(string message)
-        {
-            
+        {          
             try
             {
-                string[] parsedString = message.Split(',');
-
+                string[] parsedString = message.Split(',');    
                 ulong timestamp = ulong.Parse(parsedString[0]);
                 string symbol = parsedString[1];
                 uint qty = uint.Parse(parsedString[2]);
@@ -41,8 +44,6 @@ namespace PostMon.Mappers
             value = TryMap(message);
 
             return value != null;
-        }
-
-        
+        }        
     }
 }

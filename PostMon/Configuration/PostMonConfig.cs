@@ -15,6 +15,8 @@ namespace PostMon.Configuration
 
         public ProcessorType Processor { get; set; }
 
+        public String S3Bucket { get; set; }
+
         public PostMonConfig()
         {
             InboundFilePath = string.Empty;

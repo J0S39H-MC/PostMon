@@ -1,4 +1,5 @@
-﻿using PostMon.Configuration;
+﻿using PostMon.CloudServices;
+using PostMon.Configuration;
 using PostMon.EventHandlers;
 using PostMon.Interfaces;
 using PostMon.Models;
@@ -21,10 +22,11 @@ namespace PostMon.Processors
         private readonly TradeFileDataService fileDataService;
         private readonly TradeRecordEventHandler eventHandler;
         private readonly PostMonConfig config;
+        private readonly IStoreManager cloudStorageManager;
         private long starttime;
         private int sequence;        
 
-        public BlockingProcessor(IObservableDataService dataService, IMapper<TradeRecord> mapper, PostMonConfig postMonConfig)
+        public BlockingProcessor(IObservableDataService dataService, IMapper<TradeRecord> mapper, PostMonConfig postMonConfig, IStoreManager storeManager)
         {
             if (dataService is null)
                 throw new ArgumentNullException(nameof(dataService));   
@@ -36,6 +38,7 @@ namespace PostMon.Processors
             summaryRecordCache = new BlockingCollection<TradeSummaryRecord>();
             eventHandler = new TradeRecordEventHandler();
             config = postMonConfig;
+            cloudStorageManager = storeManager;
         }
 
         public void Shutdown()
@@ -61,7 +64,7 @@ namespace PostMon.Processors
             Task.WaitAll(readerTask, parserTask, aggregatorTask);
         }
 
-        private void AggregateTradeData(BlockingCollection<TradeRecord> parsedRecordCache, BlockingCollection<TradeSummaryRecord> summaryRecordCache)
+        private async void AggregateTradeData(BlockingCollection<TradeRecord> parsedRecordCache, BlockingCollection<TradeSummaryRecord> summaryRecordCache)
         {
             if (parsedRecordCache != null && summaryRecordCache != null)
             {
@@ -77,6 +80,7 @@ namespace PostMon.Processors
                 {
                     summaryRecordCache.CompleteAdding();
 
+                    string currentDts = DateTime.Now.ToString("yyyyMMddhhmmssff");
                     string outputfileName = $"{DateTime.Now.ToString("yyyyMMddhhmmssff")}-{config.OutboundFileName}";
                     string outputPath = Path.Combine(config.OutboundFilePath, outputfileName);
                     FileInfo fileInfo = new FileInfo(outputPath);
@@ -93,6 +97,19 @@ namespace PostMon.Processors
 
                         Log.Information($"{outputPath} : Processed { sequence } records in {timeSpan.Milliseconds}ms");                        
                     }
+
+
+                    if (!string.IsNullOrWhiteSpace(config.S3Bucket))
+                    {
+                        Log.Information($"uploading {outputPath} to cloud storage {config.S3Bucket}");
+
+                        var uploadStart = Stopwatch.GetTimestamp();
+                        var isSuccess = await cloudStorageManager.Store(config.S3Bucket, $"{currentDts}-PostMonTradeAnalytics", outputPath);
+                        var uploadEnd = Stopwatch.GetTimestamp();
+
+                        Log.Information(isSuccess ? $"Successsfully uploaded file to {config.S3Bucket} in {Stopwatch.GetElapsedTime(uploadStart, uploadEnd).Milliseconds}ms" : $"Failed to upload file to {config.S3Bucket}");
+                    }
+
 
                     IsComplete = true;
                 }

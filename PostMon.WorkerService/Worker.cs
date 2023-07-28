@@ -1,5 +1,3 @@
-using PostMon.Infrastructure;
-
 namespace PostMon.WorkerService
 {
     public class Worker : BackgroundService
@@ -26,13 +24,13 @@ namespace PostMon.WorkerService
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-        {           
-            while (!stoppingToken.IsCancellationRequested)
+        {                     
+            while (!stoppingToken.IsCancellationRequested || !monitor.IsProcessingCompleted)
             {
                 //Task.Run(() => monitor.Run());
                 //logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
                 //await Task.Delay(1000, stoppingToken);
-            }
+            }            
         }
     }
 }

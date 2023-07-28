@@ -4,8 +4,10 @@
    OutboundFileName: output.csv
    InboundFilePath: "C:\\temp\\tradedata\\inbound\\input.csv"
    OutboundFilePath: "C:\\temp\\tradedata\\outbound"  
-   S3Bucket: 
+   S3Bucket: postmon-trades-0
 
+# define the schema of the file here
+# the only stipulation is that the fields should be listed in the order they appear in the file
 FileSchema:
    - { FieldName: TimeStamp , Type: UInt32 }
    - { FieldName: Symbol , Type: String }
