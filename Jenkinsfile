@@ -34,7 +34,7 @@ pipeline {
                  bat 'cd ./PostMon.WorkerService/'                 
                  def settings = readYaml file: 'PostMon.WorkerService/postmonservice.yaml'
                  settings.PostMon.S3Bucket = S3_AWS_BUCKET 
-                 settings.PostMon.InboundFilePath = POSTMON_INB_FILEPATH + '/' + input.csv
+                 settings.PostMon.InboundFilePath = POSTMON_INB_FILEPATH
                  settings.PostMon.OutboundFilePath = POSTMON_OTB_FILEPATH
                  writeYaml file: 'PostMon.WorkerService/postmonservice.yaml', data: settings, overwrite: true
 
