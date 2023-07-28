@@ -51,8 +51,7 @@ pipeline {
          stage('Deploy'){
              // if branch is master update version number.
                  steps{
-                      bat 'whoami'
-                      bat 'systemctl stop ' + POSTMON_SERVICE
+                      bat 'whoami'                      
                       bat 'scp  -o stricthostkeychecking=no  -i ' + KEY_FILE_PATH + ' "artifacts\\*" '  +  env.SYSTEM_USER +'@'+ env.DEVELOPMENT+':'+POSTMON_APP_PATH                                         
              }
         }
