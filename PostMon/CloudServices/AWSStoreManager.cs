@@ -10,7 +10,7 @@ namespace PostMon.CloudServices
 
         public AWSStoreManager(IAmazonS3 client)
         {
-            this.client = client;            
+            this.client = client;              
         }
 
         public async Task<bool> Store(string bucketName, string objectName, string filePath)
@@ -19,18 +19,26 @@ namespace PostMon.CloudServices
             {
                 BucketName = bucketName,
                 Key = objectName,
-                FilePath = filePath,
+                FilePath = filePath              
             };
 
-            var response = await client.PutObjectAsync(request);
-            if (response.HttpStatusCode == System.Net.HttpStatusCode.OK)
+            try
             {
-                Log.Information($"Successfully uploaded {objectName} to {bucketName}.");
-                return true;
-            }
-            else
+                var response = await client.PutObjectAsync(request);
+                if (response.HttpStatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    Log.Information($"Successfully uploaded {objectName} to {bucketName}.");
+                    return true;
+                }
+                else
+                {
+                    Log.Warning($"Could not upload {objectName} to {bucketName}.");
+                    return false;
+                }
+            }catch (Exception e)
             {
-                Log.Warning($"Could not upload {objectName} to {bucketName}.");
+                Log.Error($"Exception occurred while attempting to upload {objectName} to {bucketName}.", e);
+
                 return false;
             }
         }

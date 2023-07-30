@@ -1,5 +1,4 @@
 
-
 pipeline {
     // docker agent 
     agent any
@@ -38,7 +37,9 @@ pipeline {
                  settings.PostMon.OutboundFilePath = POSTMON_OTB_FILEPATH
                  writeYaml file: 'PostMon.WorkerService/postmonservice.yaml', data: settings, overwrite: true
 
-                 echo S3_AWS_BUCKET
+                 def appsettings = readJSON file: 'PostMon.WorkerService/appsettings.json'
+                 appsetings["AWS"]["ProfilesLocation"] = AWS_PROFILE_LOCATION
+                 writeJSON file: 'PostMon.WorkerService/appsettings.json', json: appsettings 
              }            
           }
         }

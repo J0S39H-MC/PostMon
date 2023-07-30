@@ -1,4 +1,5 @@
 ﻿using Amazon.S3;
+//using LanguageExt;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PostMon.CloudServices;
@@ -27,11 +28,10 @@ namespace PostMon.Infrastructure
             configuration.GetSection("FileSchema").Bind(fieldSchemas);
             ImmutableDictionary<int, FieldSchema> fieldDictionary = fieldSchemas.ToImmutableDictionary(key => ++position, value => { value.FieldPosition = position; return value; });
 
-            Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).CreateLogger();
+            Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).CreateLogger();            
+            IAmazonS3 s3Client = configuration.GetAWSOptions().CreateServiceClient<IAmazonS3>();            
 
-            services.AddSingleton<IObservableDataService>(new TradeFileDataService(postmonConfig.InboundFilePath));
-            services.AddSingleton(new InputFileSchema(fieldDictionary));
-            services.AddSingleton(getProcessor(new TradeMapper(new InputFileSchema(fieldDictionary)), postmonConfig, new AWSStoreManager(new AmazonS3Client())));
+            services.AddSingleton(getProcessor(new TradeMapper(new InputFileSchema(fieldDictionary)), postmonConfig, new AWSStoreManager(s3Client)));
             services.AddSingleton<PostTradeMonitor>();
             
             return services;

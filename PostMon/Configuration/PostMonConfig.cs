@@ -15,13 +15,13 @@ namespace PostMon.Configuration
 
         public ProcessorType Processor { get; set; }
 
-        public string S3Bucket { get; set; }
+        public string? S3Bucket { get; set; }
 
         public PostMonConfig()
         {
             InboundFilePath = string.Empty;
             OutboundFilePath = string.Empty;
-            OutboundFileName = string.Empty;
+            OutboundFileName = string.Empty;            
         }
 
         public void Validate()
