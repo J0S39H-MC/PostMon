@@ -38,8 +38,8 @@ pipeline {
                  writeYaml file: 'PostMon.WorkerService/postmonservice.yaml', data: settings, overwrite: true
 
                  def appsettings = readJSON file: 'PostMon.WorkerService/appsettings.json'
-                 appsetings['AWS']['ProfilesLocation'] = AWS_PROFILE_LOCATION
-                 writeJSON file: 'PostMon.WorkerService/appsettings.json', json: appsettings 
+                 //appsetings['AWS']['ProfilesLocation'] = AWS_PROFILE_LOCATION
+                 //writeJSON file: 'PostMon.WorkerService/appsettings.json', json: appsettings 
              }            
           }
         }
