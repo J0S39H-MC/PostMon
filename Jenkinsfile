@@ -41,17 +41,10 @@ pipeline {
 
                  appsettings.AWS.ProfilesLocation = AWS_PROFILE_LOCATION
                  appsettings.each { key, value ->
-                    
-                    if (key == 'AWS'){
-                    
-                       value[2] = AWS_PROFILE_LOCATION
-                    }
-
-                    echo "key = $key , value = $value"
-                }
-                 //echo 'appsettings values' + appsettings
-                 //appsetings['AWS']['ProfilesLocation'] = AWS_PROFILE_LOCATION
-                 //writeJSON file: 'PostMon.WorkerService/appsettings.json', json: appsettings 
+                   echo "key = $key , value = $value"
+                 }
+                 
+                 writeJSON file: 'PostMon.WorkerService/appsettings.json', json: appsettings 
              }            
           }
         }
