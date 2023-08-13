@@ -38,10 +38,18 @@ pipeline {
                  writeYaml file: 'PostMon.WorkerService/postmonservice.yaml', data: settings, overwrite: true
 
                  def appsettings = readJSON file: 'PostMon.WorkerService/appsettings.json', returnPojo: true
+
+                 appsettings.AWS.ProfilesLocation = AWS_PROFILE_LOCATION
                  appsettings.each { key, value ->
-                    echo "Walked through key $key and value $value"
+                    
+                    if (key == 'AWS'){
+                    
+                       value[2] = AWS_PROFILE_LOCATION
+                    }
+
+                    echo "key = $key , value = $value"
                 }
-                 echo 'appsettings values' + appsettings
+                 //echo 'appsettings values' + appsettings
                  //appsetings['AWS']['ProfilesLocation'] = AWS_PROFILE_LOCATION
                  //writeJSON file: 'PostMon.WorkerService/appsettings.json', json: appsettings 
              }            
