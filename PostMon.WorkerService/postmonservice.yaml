@@ -1,10 +1,10 @@
 ﻿PostMon:
    CacheSize: 65536
-   Processor: Disruptor
+   Processor: Blocking
    OutboundFileName: output.csv
    InboundFilePath: "C:\\temp\\tradedata\\inbound\\input.csv"
    OutboundFilePath: "C:\\temp\\tradedata\\outbound"  
-   S3Bucket: postmon-trades-0
+   S3Bucket: postmon-trades-dev
 
 # define the schema of the file here
 # the only stipulation is that the fields should be listed in the order they appear in the file

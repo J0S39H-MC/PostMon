@@ -23,8 +23,8 @@ namespace PostMon.Processors
         private readonly TradeRecordEventHandler eventHandler;
         private readonly PostMonConfig config;
         private readonly IStoreManager cloudStorageManager;
-        private long starttime;
-        private int sequence;        
+        private long starttime;        
+        private int totalRecordCount;
 
         public BlockingProcessor(IObservableDataService dataService, IMapper<TradeRecord> mapper, PostMonConfig postMonConfig, IStoreManager storeManager)
         {
@@ -49,10 +49,21 @@ namespace PostMon.Processors
         public void Start()
         {            
             //// create and kick off dedicated thread for reading (streaming) records from source.
-            var readerTask = Task.Factory.StartNew(() => 
+            var readerTask = Task.Factory.StartNew(() =>
             {
                 starttime = Stopwatch.GetTimestamp();
-                fileDataService.TryFillTradeDataCache(unparsedRecordCache); 
+
+                foreach (string dataLine in fileDataService.getTradeData()) 
+                {
+                    if (dataLine == null)
+                    {
+                        unparsedRecordCache.CompleteAdding();
+                        break;
+                    }
+                    
+                    Interlocked.Increment(ref totalRecordCount);
+                    unparsedRecordCache.TryAdd(dataLine);
+                }
             }, TaskCreationOptions.LongRunning);
 
             //// create and kick of thread for parsing
@@ -95,9 +106,8 @@ namespace PostMon.Processors
                         TimeSpan timeSpan = Stopwatch.GetElapsedTime(starttime, stoptime);
 
 
-                        Log.Information($"{outputPath} : Processed { sequence } records in {timeSpan.Milliseconds}ms");                        
+                        Log.Information($"{outputPath} : Processed { totalRecordCount } records in { timeSpan.Milliseconds }ms");                        
                     }
-
 
                     if (!string.IsNullOrWhiteSpace(config.S3Bucket))
                     {
@@ -124,7 +134,6 @@ namespace PostMon.Processors
                 {
                     if (tradeMapper.TryMap(record, out TradeRecord trade))
                     {
-                        sequence++;
                         parsedRecordCache.Add(trade);
                     }
                 }

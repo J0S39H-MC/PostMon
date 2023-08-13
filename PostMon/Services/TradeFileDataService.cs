@@ -14,39 +14,23 @@ namespace PostMon.Services
             this.filePath = filePath.Trim();
         }
 
-        public void TryFillTradeDataCache(BlockingCollection<string> inputDataCache)
+        public IEnumerable<string> getTradeData() 
         {
-            var reader = new StreamReader(filePath);
-            
-            if (inputDataCache == null)
-                return;
-
-            try
+            using (var reader = new StreamReader(filePath))
             {
                 while (!reader.EndOfStream)
                 {
-                    string? line = null;
+                    string? line = null;                    
                     if ((line = reader.ReadLine()) != null)
                     {
-                        // cache each record line.
-                        // blocking collection will block when cache is full.
-                        // this will prevent reading the entire file into memory.
-                        //unparsedRecordCache.Add(line);
-                        // todo read bytes instead of string. string is too expensive
-                        inputDataCache.TryAdd(line);
+                        yield return line;
                     }
                 }
-            }            
-            finally
-            {
-                if (reader.EndOfStream)
-                {
-                    inputDataCache.CompleteAdding();
-                    reader.Dispose();
-                }
-            }
-        }
 
+                yield return null;
+            }                    
+        }
+        
         public IObservable<string> GetObservableTradeData()
         {            
             return Observable.Using(() => File.OpenText(filePath),
