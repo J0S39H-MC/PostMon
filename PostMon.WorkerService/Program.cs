@@ -22,8 +22,6 @@ IHost host = Host.CreateDefaultBuilder(args)
         services.AddHostedService<Worker>();
         services.AddOptions();
         services.AddLogging();        
-        services.AddDefaultAWSOptions(configRoot.GetAWSOptions());
-        services.AddAWSService<IAmazonS3>();
         services.InjectCoreServices(configRoot);
     })
     .Build();
