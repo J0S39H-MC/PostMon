@@ -7,6 +7,7 @@ Aggregate trades in a data file and output to a designated output file.
 
 This my solution to Quantlab's recruitment excercise from 2015. 
 I have previously held this in a private repo and I update it occassionaly since it is a good project for experimenting with different concepts.
+The solution is very over engineered and that is simply because of the previously stated reason. I use the project to test out ideas and concepts I am thinking of, for instance this solution now provides ability to upload the output file to an AWS S3 bucket.
 
 ### Architectural Requirements
 - No loading of entire file into memory i.e. file contents must be streamed
