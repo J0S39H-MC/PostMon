@@ -4,6 +4,7 @@ using PostMon.Configuration;
 using PostMon.EventHandlers;
 using PostMon.Interfaces;
 using PostMon.Models;
+using PostMon.Services;
 using Serilog;
 using System.Diagnostics;
 using System.Reactive.Concurrency;
@@ -13,7 +14,7 @@ namespace PostMon.Processors
 {
     internal sealed class DisruptorProcessor : IProcessor
     {        
-        private readonly IObservableDataService dataService;
+        private readonly TradeFileDataService dataService;
         private readonly IMapper<TradeRecord> tradeMapper;
         private readonly PostTradeEventHandler eventHandler;
         private readonly Disruptor<Trade> disruptor;
@@ -21,13 +22,15 @@ namespace PostMon.Processors
         private readonly IStoreManager cloudStorageManager;
         private IObservable<string> obsTrades;
         private IDisposable handle;
-        private long starttime;  
+        private long starttime; 
+        private readonly FileWriter fileWriter;
         
         public bool IsComplete { get; private set; }
 
+        // thread for observing messages 
         private readonly IScheduler observerThread = new NewThreadScheduler(x => new Thread(x) { Name = "ObserverThread" });
         
-        public DisruptorProcessor(IObservableDataService dataService, IMapper<TradeRecord> mapper, PostMonConfig config, IStoreManager storeManager)
+        public DisruptorProcessor(TradeFileDataService dataService, IMapper<TradeRecord> mapper, PostMonConfig config, IStoreManager storeManager)
         {
             this.dataService = dataService;
             this.tradeMapper = mapper;
@@ -35,6 +38,7 @@ namespace PostMon.Processors
             this.cloudStorageManager = storeManager;
             this.disruptor = new Disruptor<Trade>(() => new Trade(), config.CacheSize);
             this.eventHandler = new PostTradeEventHandler();
+            this.fileWriter = new FileWriter(config);
         }
 
         public void Start()
@@ -47,7 +51,9 @@ namespace PostMon.Processors
         }
 
         private object OnNext(string rawMessage)
-        {     
+        {
+
+            Console.WriteLine(Thread.CurrentThread.Name);
             if (tradeMapper.TryMap(rawMessage, out TradeRecord tradeRecord))
             {
                 using (var scope = disruptor.PublishEvent())
@@ -66,33 +72,7 @@ namespace PostMon.Processors
 
         private async void OnCompleted()
         {
-            string currentDts = DateTime.Now.ToString("yyyyMMddhhmmssff");
-            string outputfileName = $"{currentDts}-{config.OutboundFileName}";
-            string outputPath = Path.Combine(config.OutboundFilePath, outputfileName);
-            FileInfo fileInfo = new FileInfo(outputPath);
-            using (StreamWriter str = new StreamWriter(outputPath))
-            {
-                foreach (var item in eventHandler.TradeSummary.OrderBy(p => p.Key))
-                {
-                    str.WriteLine($"{item.Value.Symbol},{item.Value.MaxTimeGap},{item.Value.TotalVolume},{item.Value.WeightedAveragePrice},{item.Value.MaxPrice}");
-                }
-
-                var stoptime = Stopwatch.GetTimestamp();
-                TimeSpan timeSpan = Stopwatch.GetElapsedTime(starttime, stoptime);
-               
-                Log.Information($"{outputPath} : Processed {disruptor.GetSequenceValueFor(eventHandler) + 1} records in {timeSpan.Milliseconds}ms");
-            }
-
-            if (!string.IsNullOrWhiteSpace(config.S3Bucket))
-            {
-                Log.Information($"uploading {outputPath} to cloud storage {config.S3Bucket}");
-
-                var uploadStart = Stopwatch.GetTimestamp();
-                var isSuccess = await cloudStorageManager.Store(config.S3Bucket, $"{currentDts}-PostMonTradeAnalytics", outputPath);
-                var uploadEnd = Stopwatch.GetTimestamp();
-
-                Log.Information(isSuccess ? $"Successsfully uploaded file to {config.S3Bucket} in {Stopwatch.GetElapsedTime(uploadStart, uploadEnd).Milliseconds}ms" : $"Failed to upload file to {config.S3Bucket}");
-            }
+            fileWriter.Write(eventHandler.TradeSummary);
 
             IsComplete = true;
         }

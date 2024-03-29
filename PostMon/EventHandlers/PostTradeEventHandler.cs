@@ -14,7 +14,7 @@ namespace PostMon.EventHandlers
     public class TradeRecordEventHandler 
     {
         private readonly Dictionary<string, TradeSummaryRecord> tradeSummaryCache = new Dictionary<string, TradeSummaryRecord>();
-
+        
         public Dictionary<string, TradeSummaryRecord> TradeSummary { get => tradeSummaryCache; }
 
         public void OnEvent(TradeRecord trade)

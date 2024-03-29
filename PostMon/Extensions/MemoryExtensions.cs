@@ -99,7 +99,7 @@ namespace PostMon.Extensions
                     int index = _sequence.IndexOf(_separator);
                     if (index < 0)
                     {
-                        Current = _sequence;
+                        Current = _sequence;                        
                         _spanSplitInfo |= SpanSplitInfo.FinishedEnumeration;
                         return !(ShouldRemoveEmptyEntries && Current.IsEmpty);
                     }

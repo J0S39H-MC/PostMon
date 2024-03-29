@@ -33,6 +33,7 @@
         }
 
         public TradeRecord getTradeRecord() { 
+            // todo fix this , should not be making a new allocation at every call.
              return new TradeRecord(TimeStamp, Symbol, Quantity, Price);
         }       
     }

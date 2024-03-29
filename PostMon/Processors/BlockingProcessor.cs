@@ -14,6 +14,7 @@ namespace PostMon.Processors
     {
         public bool IsComplete { get; private set; }
 
+        // thread-safe collections
         private readonly BlockingCollection<string> unparsedRecordCache;
         private readonly BlockingCollection<TradeRecord> parsedRecordCache;
         private readonly BlockingCollection<TradeSummaryRecord> summaryRecordCache;
@@ -23,27 +24,25 @@ namespace PostMon.Processors
         private readonly TradeRecordEventHandler eventHandler;
         private readonly PostMonConfig config;
         private readonly IStoreManager cloudStorageManager;
+        private readonly FileWriter fileWriter;
         private long starttime;
         private int sequence;        
 
-        public BlockingProcessor(IObservableDataService dataService, IMapper<TradeRecord> mapper, PostMonConfig postMonConfig, IStoreManager storeManager)
+        public BlockingProcessor(TradeFileDataService dataService, IMapper<TradeRecord> mapper, PostMonConfig postMonConfig, IStoreManager storeManager)
         {
             if (dataService is null)
                 throw new ArgumentNullException(nameof(dataService));   
 
             fileDataService = dataService as TradeFileDataService;
             tradeMapper = mapper;  
+            config = postMonConfig;
+            cloudStorageManager = storeManager;
+
             unparsedRecordCache = new BlockingCollection<string>(new ConcurrentQueue<string>(), postMonConfig.CacheSize);
             parsedRecordCache = new BlockingCollection<TradeRecord>(new ConcurrentQueue<TradeRecord>(), postMonConfig.CacheSize);
             summaryRecordCache = new BlockingCollection<TradeSummaryRecord>();
             eventHandler = new TradeRecordEventHandler();
-            config = postMonConfig;
-            cloudStorageManager = storeManager;
-        }
-
-        public void Shutdown()
-        {            
-            summaryRecordCache?.Dispose();
+            fileWriter = new FileWriter(config);
         }
 
         public void Start()
@@ -69,8 +68,7 @@ namespace PostMon.Processors
             if (parsedRecordCache != null && summaryRecordCache != null)
             {
                 try
-                {
-                    //foreach (var tradeRecord in sourceCache.GetConsumingEnumerable())
+                {                    
                     foreach (TradeRecord tradeRecord in parsedRecordCache.GetConsumingEnumerable())
                     {
                         eventHandler.OnEvent(tradeRecord);
@@ -80,36 +78,7 @@ namespace PostMon.Processors
                 {
                     summaryRecordCache.CompleteAdding();
 
-                    string currentDts = DateTime.Now.ToString("yyyyMMddhhmmssff");
-                    string outputfileName = $"{DateTime.Now.ToString("yyyyMMddhhmmssff")}-{config.OutboundFileName}";
-                    string outputPath = Path.Combine(config.OutboundFilePath, outputfileName);
-                    FileInfo fileInfo = new FileInfo(outputPath);
-                    using (StreamWriter str = new StreamWriter(outputPath))
-                    {
-                        foreach (var item in eventHandler.TradeSummary.OrderBy(p => p.Key))
-                        {
-                            str.WriteLine($"{item.Value.Symbol},{item.Value.MaxTimeGap},{item.Value.TotalVolume},{item.Value.WeightedAveragePrice},{item.Value.MaxPrice}");
-                        }
-                        
-                        var stoptime = Stopwatch.GetTimestamp();
-                        TimeSpan timeSpan = Stopwatch.GetElapsedTime(starttime, stoptime);
-
-
-                        Log.Information($"{outputPath} : Processed { sequence } records in {timeSpan.Milliseconds}ms");                        
-                    }
-
-
-                    if (!string.IsNullOrWhiteSpace(config.S3Bucket))
-                    {
-                        Log.Information($"uploading {outputPath} to cloud storage {config.S3Bucket}");
-
-                        var uploadStart = Stopwatch.GetTimestamp();
-                        var isSuccess = await cloudStorageManager.Store(config.S3Bucket, $"{currentDts}-PostMonTradeAnalytics", outputPath);
-                        var uploadEnd = Stopwatch.GetTimestamp();
-
-                        Log.Information(isSuccess ? $"Successsfully uploaded file to {config.S3Bucket} in {Stopwatch.GetElapsedTime(uploadStart, uploadEnd).Milliseconds}ms" : $"Failed to upload file to {config.S3Bucket}");
-                    }
-
+                    fileWriter.Write(eventHandler.TradeSummary);
 
                     IsComplete = true;
                 }
@@ -133,6 +102,11 @@ namespace PostMon.Processors
             {
                 parsedRecordCache.CompleteAdding();
             }
+        }
+
+        public void Shutdown()
+        {
+            summaryRecordCache?.Dispose();
         }
     }
 }

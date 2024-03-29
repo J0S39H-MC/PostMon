@@ -3,7 +3,7 @@ using PostMon.Processors;
 
 namespace PostMon.Configuration
 {
-    public class PostMonConfig : IValidConfiguration
+    public class PostMonConfig 
     {
         public string InboundFilePath { get; set; }
 

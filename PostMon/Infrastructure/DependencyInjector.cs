@@ -29,7 +29,7 @@ namespace PostMon.Infrastructure
 
             Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).CreateLogger();
 
-            services.AddSingleton<IObservableDataService>(new TradeFileDataService(postmonConfig.InboundFilePath));
+            services.AddSingleton(new TradeFileDataService(postmonConfig.InboundFilePath));
             services.AddSingleton(new InputFileSchema(fieldDictionary));
             services.AddSingleton(getProcessor(new TradeMapper(new InputFileSchema(fieldDictionary)), postmonConfig, new AWSStoreManager(new AmazonS3Client())));
             services.AddSingleton<PostTradeMonitor>();

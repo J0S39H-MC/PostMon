@@ -4,7 +4,7 @@ using System.Reactive.Linq;
 
 namespace PostMon.Services
 {
-    public class TradeFileDataService : IObservableDataService
+    public class TradeFileDataService
     {
         private readonly string filePath;
 
@@ -48,15 +48,10 @@ namespace PostMon.Services
         }
 
         public IObservable<string> GetObservableTradeData()
-        {            
+        {
             return Observable.Using(() => File.OpenText(filePath),
                                     stream => Observable.Generate(stream, state => !state.EndOfStream, state => state, state => state.ReadLine() ?? string.Empty));
-        }
-
-        public IObservable<string> GetObservableTradeData(string filePath)
-        {
-            throw new NotImplementedException();
-        }
+        }  
 
         private static void ValidatePath(string? filePath)
         {
