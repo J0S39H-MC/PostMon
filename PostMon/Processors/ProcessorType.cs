@@ -3,6 +3,7 @@
     public enum ProcessorType
     {
         Disruptor,
-        Blocking
+        Blocking,
+        Channel
     }
 }

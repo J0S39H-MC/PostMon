@@ -30,7 +30,7 @@ The core library contains two processors;
 **Blocking Processor** 
 <p> Blocking processor makes use of the pipeline processing architecture. A thread is created for the three (3) stages of processing. Each thread generates an output object which is placed in the thread safe blocking collection. If the blocking collection becomes full due to a stage back pressuring the other stages would be blocked from caching their output object.
 The advantage is that chunks of the file could be loaded quickly into memory
-The disadvantage of this is architecture is that if the stages are not discreetly defined we could have problems with latency or thread starvation.</>
+The disadvantage of this is architecture is that if the stages are not discreetly defined we could have problems with latency or thread starvation. Meaning that one stage could be doing porportionally more work than the other stages</>
 
 
 

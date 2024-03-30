@@ -45,10 +45,12 @@ namespace PostMon.Infrastructure
                     return new BlockingProcessor(new TradeFileDataService(postmonConfig.InboundFilePath), mapper, postmonConfig, cloudStorageManager);
                 case ProcessorType.Disruptor:
                     return new DisruptorProcessor(new TradeFileDataService(postmonConfig.InboundFilePath), mapper, postmonConfig, cloudStorageManager);
+                case ProcessorType.Channel:
+                    return new ChannelBasedProcessor(new TradeFileDataService(postmonConfig.InboundFilePath), mapper, postmonConfig, cloudStorageManager);
                 default:
                     Log.Error("Processor type is not supported");
                     throw new NotSupportedException("Processor type is not supported");
-            } 
+            }
         }
     }
 }

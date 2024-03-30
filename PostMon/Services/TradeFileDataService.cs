@@ -23,6 +23,7 @@ namespace PostMon.Services
 
             try
             {
+                // todo change this to while true or tie it to the life cyle of the app.
                 while (!reader.EndOfStream)
                 {
                     string? line = null;
@@ -42,6 +43,29 @@ namespace PostMon.Services
                 if (reader.EndOfStream)
                 {
                     inputDataCache.CompleteAdding();
+                    reader.Dispose();
+                }
+            }
+        }
+
+
+        public IEnumerable<string> StreamTradeData()
+        {
+            var reader = new StreamReader(filePath);
+
+            try
+            {
+                while (!reader.EndOfStream)
+                {
+                    string? line = reader.ReadLine();
+
+                    yield return line == null ? string.Empty : line;
+                }
+            }
+            finally
+            {
+                if (reader.EndOfStream)
+                {                   
                     reader.Dispose();
                 }
             }

@@ -20,13 +20,14 @@ namespace PostMon.Mappers
             this.fileDefinition = fileDefinition ?? throw new ArgumentNullException(nameof(fileDefinition));
             this.fieldMap = fileDefinition.FieldSchemaDictionary;
             // add validator here 
-            // if one field fails then abort 
+            // todo if one field fails then abort?
         }
 
         /// <summary>
         /// Attempt to map a message to a specified domain object. 
         /// It is possible that the message fails to map and returns a null object.
         /// Since this is a critical path exceptions are logged but not thrown. 
+        /// The requirements gave us some safe assumptions but if the need arises we can abort if a bad mapping is detected.
         /// </summary>
         /// <param name="message"></param>
         /// <returns>TradeRecord or null</returns>

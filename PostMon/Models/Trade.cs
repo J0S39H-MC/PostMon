@@ -1,7 +1,7 @@
 ﻿namespace PostMon.Models
 {
     // TODO this isn't really thread safe. 
-    public sealed  class Trade
+    public sealed class Trade
     {
         public Trade() { }
 
@@ -32,9 +32,8 @@
             Price = default;
         }
 
-        public TradeRecord getTradeRecord() { 
-            // todo fix this , should not be making a new allocation at every call.
-             return new TradeRecord(TimeStamp, Symbol, Quantity, Price);
+        public TradeRecord getTradeRecord() {
+            return new TradeRecord(TimeStamp, Symbol, Quantity, Price);
         }       
     }
 

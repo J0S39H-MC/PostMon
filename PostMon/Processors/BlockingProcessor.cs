@@ -15,6 +15,7 @@ namespace PostMon.Processors
         public bool IsComplete { get; private set; }
 
         // thread-safe collections
+        // todo consider replacing with channels ?
         private readonly BlockingCollection<string> unparsedRecordCache;
         private readonly BlockingCollection<TradeRecord> parsedRecordCache;
         private readonly BlockingCollection<TradeSummaryRecord> summaryRecordCache;

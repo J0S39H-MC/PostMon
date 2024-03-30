@@ -5,7 +5,7 @@ using System.Reflection;
 namespace PostMon.Mappers
 {
     /// <summary>
-    ///  This implementation uses expression trees 
+    ///  This implementation uses expression trees to create the trade object
     /// </summary>
     /// <typeparam name="T"></typeparam>
     public abstract class Mapper<T>
