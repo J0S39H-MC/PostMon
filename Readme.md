@@ -2,7 +2,7 @@
 
 ### Overview
 
-Aggregate trades in a data file and output to a designated output file.
+Aggregate trades in a data file and post output to a designated output file.
 
 
 This my solution to Quantlab's recruitment excercise from 2015. 
